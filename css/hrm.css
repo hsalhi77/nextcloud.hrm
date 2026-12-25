@@ -1,0 +1,26 @@
+/**
+ * Human Resources app global styles
+ */
+
+#app {
+	height: 100%;
+}
+
+.hrm-app {
+	--hrm-primary: #0F172A;
+	--hrm-accent: #C9A227;
+	--hrm-slate: #334155;
+	--hrm-grey: #F1F5F9;
+}
+
+/* Ensure RTL support */
+[dir="rtl"] .hrm-slide-panel {
+	right: auto;
+	left: 0;
+	border-left: none;
+	border-right: 1px solid var(--color-border);
+}
+
+[dir="rtl"] .hrm-table__cell--actions {
+	justify-content: flex-start;
+}

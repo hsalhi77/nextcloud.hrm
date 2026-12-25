@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>hrm</id>
+    <name>Human Resources</name>
+    <summary>Human Resources Management</summary>
+
+    <description><![CDATA[Human Resources Management for Nextcloud. Tracks employees, contracts, leave, transfers, salary, and documents across multiple companies. Requires the Circles app. Group Folders is optional but recommended for company document storage.]]></description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author mail="hrm@example.com" homepage="https://example.com">Human Resources</author>
+    <namespace>Hrm</namespace>
+    <category>organization</category>
+    <bugs>https://example.com</bugs>
+    <dependencies>
+        <php min-version="8.1"/>
+        <database min-version="9.4">pgsql</database>
+        <database>sqlite</database>
+        <database min-version="5.5">mysql</database>
+        <nextcloud min-version="28" max-version="34"/>
+        <app>circles</app>
+    </dependencies>
+    <repair-steps>
+        <install>
+            <step>OCA\Hrm\Setup\AppSetup</step>
+        </install>
+        <post-migration>
+            <step>OCA\Hrm\Setup\AppSetup</step>
+        </post-migration>
+    </repair-steps>
+
+    <navigations>
+        <navigation>
+            <name>Human Resources</name>
+            <route>hrm.page.index</route>
+            <icon>app.svg</icon>
+        </navigation>
+    </navigations>
+</info>
