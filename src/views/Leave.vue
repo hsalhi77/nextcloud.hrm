@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import EntityTable from '../components/EntityTable.vue'
 import EntityForm from '../components/EntityForm.vue'
@@ -41,13 +41,16 @@ import SlidePanel from '../components/SlidePanel.vue'
 import { createEntityStore } from '../stores/entities.js'
 import { useUserStore } from '../stores/user.js'
 import { useUiStore } from '../stores/ui.js'
+import { useCompanyStore } from '../stores/company.js'
 import { t } from '../utils/l10n.js'
 
 const userStore = useUserStore()
 const uiStore = useUiStore()
+const companyStore = useCompanyStore()
 const leaveStore = createEntityStore('leave', '/leave', {
 	dateFields: ['from_date', 'to_date'],
 })()
+const employeeStore = createEntityStore('employees', '/employee')()
 
 const formModel = ref({})
 
@@ -67,14 +70,44 @@ const ticketOptions = [
 	{ value: 'bi_annual', label: t('Bi-annual') },
 ]
 
-const formFields = [
-	{ key: 'oc_hr_employee_id', label: t('Employee'), type: 'number' },
+const employeeOptions = computed(() => {
+	// Return empty array if no employees or store not initialized
+	if (!employeeStore || !employeeStore.items || employeeStore.items.length === 0) {
+		return []
+	}
+	
+	// Try to map employee data - be defensive about field names
+	const employees = employeeStore.items;
+	return employees.map(employee => {
+		// Handle various possible field names for employee name
+		let label = 'Unknown Employee';
+		if (employee.title) {
+			label = employee.title;
+		} else if (employee.name) {
+			label = employee.name;
+		} else if (employee.first_name && employee.last_name) {
+			label = `${employee.first_name} ${employee.last_name}`;
+		} else if (employee.full_name) {
+			label = employee.full_name;
+		} else if (employee.id) {
+			label = `Employee ${employee.id}`;
+		}
+		
+		return {
+			value: employee.id,
+			label: label
+		}
+	})
+})
+
+const formFields = computed(() => [
+	{ key: 'oc_hr_employee_id', label: t('Employee'), type: 'select', options: employeeOptions.value },
 	{ key: 'destination', label: t('Destination'), type: 'text' },
 	{ key: 'from_date', label: t('From'), type: 'date' },
 	{ key: 'to_date', label: t('To'), type: 'date' },
 	{ key: 'ticket', label: t('Ticket'), type: 'select', options: ticketOptions },
 	{ key: 'btw', label: t('BTW'), type: 'text' },
-]
+])
 
 const panelTitle = computed(() =>
 	formModel.value.id ? t('Edit leave') : t('New leave')
@@ -115,6 +148,35 @@ function onAction({ action, item }) {
 	} else if (action === 'delete') {
 		removeLeave(item)
 	}
+}
+
+// Load employees when component mounts and when company changes
+onMounted(() => {
+	if (employeeStore.items.length === 0) {
+		// Force load employees when component mounts
+		loadEmployees();
+	} else {
+		console.log('Employees already available:', employeeStore.items.length);
+	}
+})
+
+// Watch for company changes to reload employees if needed
+watch(() => companyStore.activeCompanyId, (companyId) => {
+	if (companyId && employeeStore.items.length === 0) {
+		loadEmployees()
+	}
+})
+
+function loadEmployees() {
+	// Add delay to ensure company context is properly set
+	setTimeout(() => {
+		console.log('Attempting to load employees with company:', companyStore.activeCompanyId);
+		if (companyStore.activeCompanyId) {
+			employeeStore.fetchAll(companyStore.activeCompanyId)
+		} else {
+			employeeStore.fetchAll()
+		}
+	}, 100)
 }
 </script>
 

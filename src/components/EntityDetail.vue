@@ -46,36 +46,57 @@ defineEmits(['update:activeTab'])
 .hrm-entity-detail {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	--cm-accent: #C9A227;
+	--cm-accent-rgb: 201, 162, 39;
 }
 
 .hrm-entity-detail__actions {
 	display: flex;
 	justify-content: flex-end;
 	gap: 8px;
+	margin-bottom: 4px;
 }
 
 .hrm-entity-detail__tabs {
 	display: flex;
-	gap: 4px;
-	border-bottom: 1px solid var(--color-border, #ededed);
+	gap: 2px;
+	border-bottom: 1px solid var(--color-border);
+	margin: 2px 0 8px;
+	overflow-x: scroll;
+	overflow-y: hidden;
+	scrollbar-width: thin;
+	padding-block-start: 2px;
+	padding-block-end: 0;
 }
 
 .hrm-entity-detail__tab {
-	padding: 10px 16px;
+	flex-shrink: 0;
+	white-space: nowrap;
 	background: transparent;
 	border: none;
-	border-bottom: 2px solid transparent;
+	padding-block: 6px;
+	padding-inline: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
 	cursor: pointer;
-	color: var(--color-main-text, #000);
+	border-block-end: 3px solid transparent;
+	border-radius: 6px 6px 0 0;
+	transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.hrm-entity-detail__tab:hover {
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
 }
 
 .hrm-entity-detail__tab--active {
-	border-bottom-color: var(--color-primary-element, #006aa3);
-	font-weight: 600;
+	color: var(--cm-accent, var(--color-primary-element));
+	border-block-end-color: var(--cm-accent, var(--color-primary-element));
+	background: rgba(var(--cm-accent-rgb, var(--color-primary-element-rgb)), 0.08);
 }
 
 .hrm-entity-detail__content {
-	padding-top: 8px;
+	padding-top: 0;
 }
 </style>
